@@ -411,7 +411,8 @@ pub(super) struct Boxed<'a> {
 /// A single line of text in a hand-drawn box, as the chooser's is: the box
 /// outlined in the warning color while what it holds will not do, and in
 /// the hairline otherwise. Hands back egui's output, for the focus and the
-/// selection, and what the field says now where a key changed it. `Enter`
+/// selection, and what the field says now where a key changed it. Arrived
+/// at by `Tab` rather than the pointer, it selects everything in it. `Enter`
 /// is left to the caller, as a dialog takes it before the field can.
 pub(super) fn boxed_field(
     pass: &mut Pass,
@@ -465,7 +466,22 @@ pub(super) fn boxed_field(
     let mut child = ui.new_child(egui::UiBuilder::new().max_rect(inner).layout(
         egui::Layout::centered_and_justified(egui::Direction::TopDown),
     ));
-    let output = edit.show(&mut child);
+    let mut output = edit.show(&mut child);
+    // Arrived at by `Tab` or `Shift+Tab` rather than by the pointer, which
+    // places the cursor itself, the field takes the keys with everything in
+    // it selected, so that what is typed replaces it.
+    let pointer = ui.input(|keys| keys.pointer.any_down() || keys.pointer.any_released());
+    if output.response.gained_focus() && !pointer {
+        output
+            .state
+            .cursor
+            .set_char_range(Some(egui::text::CCursorRange::two(
+                egui::text::CCursor::new(0),
+                egui::text::CCursor::new(text.chars().count()),
+            )));
+        output.state.clone().store(ui.ctx(), field.id);
+        ui.ctx().request_repaint();
+    }
     let typed = output.response.changed().then_some(text);
     (output, typed)
 }

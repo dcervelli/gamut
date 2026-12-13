@@ -4,6 +4,15 @@ Notable changes to `gamut` as maintained overly verbosely by AI. The format foll
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Fixed
+
+- A box in the region's panel moved to with `Tab` or `Shift+Tab` now has
+  everything in it selected, so typing replaces the number there rather
+  than adding to it. The same holds for the rename and export dialogs'
+  boxes. ([#59](https://github.com/dcervelli/gamut/issues/59))
+
 ## 0.14.1 - 2026-11-28
 
 ### Fixed
