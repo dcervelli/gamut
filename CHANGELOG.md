@@ -4,6 +4,17 @@ Notable changes to `gamut` as maintained overly verbosely by AI. The format foll
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Fixed
+
+- On Linux, opening a folder of HEIC photographs no longer crashes `gamut`
+  with libheif 1.23.7. Reading the XMP metadata a photograph carries used
+  memory `gamut` had already let go of. Earlier versions of libheif
+  happened not to crash on this; 1.23.7 crashes on nearly every such file.
+  A Mac, which reads HEIC through macOS itself, was not affected.
+  ([#60](https://github.com/dcervelli/gamut/issues/60))
+
 ## 0.14.1 - 2026-11-28
 
 ### Fixed
