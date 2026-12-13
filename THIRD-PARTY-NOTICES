@@ -1,4 +1,4 @@
-Cargo.lock sha256: be67ff18de6c5c398ac4eaa72ffa6de782a38dd0021e0e5030eb5a54c06cfbb4
+Cargo.lock sha256: 1e3c90c1decfd591413a1fea040ea833aaa4bb261d237448ef34fab542a47bc5
 
                       gamut: third-party notices
 
@@ -3706,7 +3706,7 @@ MIT License
 --------------------------------------------------------------------------
 
 Used by:
-  gamut 0.14.1
+  gamut 0.14.2
 
 MIT License
 
@@ -3826,7 +3826,7 @@ MIT License
 --------------------------------------------------------------------------
 
 Used by:
-  gamut 0.14.1
+  gamut 0.14.2
   tiff 0.11.3
 
 MIT License
@@ -4322,7 +4322,7 @@ MIT License
 --------------------------------------------------------------------------
 
 Used by:
-  gamut 0.14.1
+  gamut 0.14.2
 
 MIT License
 
