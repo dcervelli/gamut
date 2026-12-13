@@ -8,7 +8,7 @@
 # dcervelli/homebrew-gamut, as Casks/gamut.rb. Edit it here.
 cask "gamut" do
   version "0.14.2"
-  sha256 "9999080e73d8c809c77c9ea2ca4dd7f4e586174f444f6874d89be11a0a42612b"
+  sha256 "8b73ec8fae2b0392ba662d003cfdf7e18fa8f07f08d5440d3232f4c399bdfc9e"
 
   url "https://github.com/dcervelli/gamut/releases/download/v#{version}/Gamut-#{version}-arm64.zip"
   name "Gamut"
