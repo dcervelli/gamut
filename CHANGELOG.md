@@ -14,6 +14,10 @@ Notable changes to `gamut` as maintained overly verbosely by AI. The format foll
   happened not to crash on this; 1.23.7 crashes on nearly every such file.
   A Mac, which reads HEIC through macOS itself, was not affected.
   ([#60](https://github.com/dcervelli/gamut/issues/60))
+- A box in the region's panel moved to with `Tab` or `Shift+Tab` now has
+  everything in it selected, so typing replaces the number there rather
+  than adding to it. The same holds for the rename and export dialogs'
+  boxes. ([#59](https://github.com/dcervelli/gamut/issues/59))
 
 ## 0.14.1 - 2026-11-28
 

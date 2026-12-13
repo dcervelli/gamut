@@ -3741,6 +3741,52 @@ fn the_region_panel_hands_over_what_is_typed_when_it_is_let_go() {
     );
 }
 
+/// A region's box arrived at by `Tab` or `Shift+Tab` has all it says
+/// selected, so that what is typed there replaces it rather than joining it.
+#[test]
+fn a_region_box_tabbed_to_is_typed_over() {
+    use egui::accesskit::Role;
+    let mut harness = open(WINDOW, 1, panels());
+    harness.state_mut().input.selection = Selection::Shown(Region {
+        x: 1,
+        y: 1,
+        width: 2,
+        height: 1,
+    });
+    harness.run();
+    let boxes: Vec<String> = harness
+        .get_all_by_role(Role::TextInput)
+        .filter_map(|node| node.value())
+        .collect();
+    assert_eq!(boxes, ["Free", "1", "1", "2", "1"]);
+    // From the width, `Tab` is the height and `Shift+Tab` the top.
+    let tabbed = |harness: &mut Harness<'static, State>, modifiers, text: &str| {
+        harness
+            .get_all_by_role(Role::TextInput)
+            .find(|node| node.value().as_deref() == Some("2"))
+            .expect("the width")
+            .focus();
+        harness.run();
+        harness.key_press_modifiers(modifiers, egui::Key::Tab);
+        harness.run();
+        harness.state_mut().commands.clear();
+        harness.event(egui::Event::Text(text.to_string()));
+        harness.step();
+        harness.key_press(egui::Key::Enter);
+        harness.step();
+        harness.step();
+        asked(harness)
+    };
+    assert_eq!(
+        tabbed(&mut harness, egui::Modifiers::NONE, "7"),
+        [Command::RegionField(Field::Height, 7)]
+    );
+    assert_eq!(
+        tabbed(&mut harness, egui::Modifiers::SHIFT, "5"),
+        [Command::RegionField(Field::Y, 5)]
+    );
+}
+
 /// Measured as a print, the region's boxes are in inches with the unit
 /// after them: what is typed is handed over as the nearest pixel edge or
 /// the nearest whole number of pixels, the unit's own word after it or
