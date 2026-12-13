@@ -84,7 +84,13 @@ impl decode::Decoder for Heif {
     /// as far as its structure and no further: nothing is decoded.
     fn xmp(&self, source: &mut dyn ReadSeek) -> Result<Option<Vec<u8>>> {
         lib_heif();
-        let handle = container(source)?.primary_image_handle()?;
+        // Bound, not a temporary: the context owns the reader `libheif` calls
+        // back into, and a handle does not keep it alive. The library reads a
+        // metadata block lazily, through that reader, so a context dropped at
+        // the end of the statement leaves the read below calling into freed
+        // memory.
+        let context = container(source)?;
+        let handle = context.primary_image_handle()?;
         Ok(xmp_of(&handle))
     }
 
@@ -107,7 +113,10 @@ impl decode::Decoder for Heif {
         // The handle's size is the size after any rotation the container asks
         // for — `libheif` accounts for that itself, which is why nothing here
         // has to swap anything the way the WebP decoder does.
-        let handle = container(source)?.primary_image_handle()?;
+        // Bound for the same reason as in `xmp`: the handle outliving its
+        // context would leave it holding a freed reader.
+        let context = container(source)?;
+        let handle = context.primary_image_handle()?;
         Ok(Some((handle.width(), handle.height())))
     }
 

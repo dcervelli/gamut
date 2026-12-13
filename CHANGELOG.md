@@ -8,6 +8,12 @@ Notable changes to `gamut` as maintained overly verbosely by AI. The format foll
 
 ### Fixed
 
+- On Linux, opening a folder of HEIC photographs no longer crashes `gamut`
+  with libheif 1.23.7. Reading the XMP metadata a photograph carries used
+  memory `gamut` had already let go of. Earlier versions of libheif
+  happened not to crash on this; 1.23.7 crashes on nearly every such file.
+  A Mac, which reads HEIC through macOS itself, was not affected.
+  ([#60](https://github.com/dcervelli/gamut/issues/60))
 - A box in the region's panel moved to with `Tab` or `Shift+Tab` now has
   everything in it selected, so typing replaces the number there rather
   than adding to it. The same holds for the rename and export dialogs'
