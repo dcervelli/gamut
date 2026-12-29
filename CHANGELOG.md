@@ -4,6 +4,14 @@ Notable changes to `gamut` as maintained overly verbosely by AI. The format foll
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Fixed
+
+- The checkerboard behind a transparent picture no longer takes most of a
+  second a frame to draw on some GPU drivers.
+  ([#64](https://github.com/dcervelli/gamut/issues/64))
+
 ## 0.14.2 - 2026-12-13
 
 ### Fixed
