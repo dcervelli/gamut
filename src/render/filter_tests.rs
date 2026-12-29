@@ -985,6 +985,82 @@ fn the_compositor_clears_the_glass_past_the_pictures_edge() {
     assert_eq!(pixels[12][0], 1.0);
 }
 
+/// The checkerboard shows in each of the three regions and nowhere else, the
+/// last of them inside the glass's circle alone.
+#[test]
+fn the_checkerboard_shows_in_each_region_and_the_last_inside_the_glass() {
+    use super::Glass;
+
+    let Some(gpu) = gpu::test_context() else {
+        return;
+    };
+    // Nothing drawn on either target, so that all there is is the backdrop.
+    let width = 20u32;
+    let image = row_texture(gpu, WORKING_FORMAT, &vec![0u8; width as usize * 8], width);
+    let ui = row_texture(gpu, UI_FORMAT, &vec![0u8; width as usize * 4], width);
+    let mut composite = Composite::new(&gpu.device, WORKING_FORMAT);
+    composite.bind_targets(&gpu.device, &image, &ui);
+    let output = Output {
+        format: WORKING_FORMAT,
+        color_space: wgpu::SurfaceColorSpace::Srgb,
+        encoding: Encoding::Srgb,
+        label: "test",
+        is_hdr: false,
+    };
+    let paint = UiPaint {
+        primitives: Vec::new(),
+        pixels_per_point: 1.0,
+    };
+    let display = Display::default();
+    let across = |x: f32, width: f32| Placement {
+        x,
+        y: 0.0,
+        width,
+        height: 1.0,
+        zoom: 1.0,
+        upscale: Upscale::Nearest,
+    };
+    let scene = Scene {
+        picture: None,
+        display: &display,
+        ui: &paint,
+        scale: 1.0,
+        backdrop: Backdrop {
+            base: Color::rgb(0, 0, 0),
+            alternate: Color::rgb(255, 255, 255),
+            square: 1.0,
+        },
+        headroom: Headroom::None,
+    };
+    composite.prepare(
+        &gpu.queue,
+        &scene,
+        false,
+        &output,
+        [Some(across(0.0, 4.0)), Some(across(6.0, 2.0))],
+        Some(Glass {
+            placement: across(10.0, 10.0),
+            center: [14.0, 0.5],
+            radius: 2.0,
+        }),
+    );
+    let pixels = render_to(gpu, [width, 1], |encoder, view| {
+        let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+            label: Some("composite test"),
+            color_attachments: &[Some(gpu::attachment(
+                view,
+                wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT),
+            ))],
+            ..Default::default()
+        });
+        composite.render(&mut pass);
+    });
+    let lit: Vec<usize> = (0..width as usize)
+        .filter(|&x| pixels[x][0] == 1.0)
+        .collect();
+    assert_eq!(lit, [1, 3, 7, 13, 15]);
+}
+
 /// A picture with a gain map: 32 wide, 8 high, a ramp across, and a map
 /// half its size that asks for nothing on the left and two stops on the
 /// right, with an offset either side of the product so that the offsets

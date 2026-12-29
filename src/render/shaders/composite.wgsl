@@ -129,8 +129,7 @@ fn fs_main(@builtin(position) position: vec4<f32>) -> @location(0) vec4<f32> {
     // leaves the view showing through there: the backdrop alone, then, as
     // the rest of the glass past the picture's edge is.
     if params.glass.z > 0.0 && distance(position.xy, params.glass.xy) <= params.glass.z {
-        let picture = params.regions[2];
-        if !(all(position.xy >= picture.xy) && all(position.xy < picture.zw)) {
+        if !inside(position.xy, params.regions[2]) {
             image = vec4<f32>(0.0);
         }
     }
@@ -166,20 +165,27 @@ fn backdrop(point: vec2<f32>) -> vec3<f32> {
     if params.checker <= 0.0 {
         return params.base.rgb;
     }
-    for (var index = 0u; index < 3u; index = index + 1u) {
-        let region = params.regions[index];
-        if all(point >= region.xy) && all(point < region.zw) {
-            if index == 2u && distance(point, params.glass.xy) > params.glass.z {
-                continue;
-            }
-            let cell = vec2<i32>(floor(point / params.checker));
-            if ((cell.x + cell.y) & 1) == 1 {
-                return params.alternate.rgb;
-            }
-            return params.base.rgb;
-        }
+    // The indices are constants, and must stay so: a loop over the regions
+    // indexes a uniform array by a variable, which at least one driver
+    // compiles into a shader taking most of a second a frame.
+    let shows = inside(point, params.regions[0])
+        || inside(point, params.regions[1])
+        || (inside(point, params.regions[2])
+            && distance(point, params.glass.xy) <= params.glass.z);
+    if !shows {
+        return params.base.rgb;
+    }
+    let cell = vec2<i32>(floor(point / params.checker));
+    if ((cell.x + cell.y) & 1) == 1 {
+        return params.alternate.rgb;
     }
     return params.base.rgb;
+}
+
+// Whether `point` is in `region`, half-open, so that an empty one holds
+// nothing.
+fn inside(point: vec2<f32>, region: vec4<f32>) -> bool {
+    return all(point >= region.xy) && all(point < region.zw);
 }
 
 // The curve acts on the color, not on the color faded by its coverage, so a
