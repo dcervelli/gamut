@@ -763,7 +763,7 @@ fn focal_equivalent(exif: &exif::Exif) -> Option<f64> {
     let diagonal = width.hypot(height);
     SENSOR_DIAGONALS
         .contains(&diagonal)
-        .then(|| focal * FULL_FRAME_DIAGONAL / diagonal)
+        .then_some(focal * FULL_FRAME_DIAGONAL / diagonal)
 }
 
 /// The diagonals, in mm, a camera's sensor runs between: from a phone's

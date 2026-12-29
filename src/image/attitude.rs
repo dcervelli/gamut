@@ -225,7 +225,7 @@ impl Shown {
     pub fn vanishing(&self, size: [f64; 2], equivalent: Option<f64>) -> Option<[f64; 2]> {
         let focal = focal(size, equivalent)?;
         let [x, y, z] = self.gravity;
-        (z.abs() > 1e-6).then(|| [focal * x / z, focal * y / z])
+        (z.abs() > 1e-6).then_some([focal * x / z, focal * y / z])
     }
 }
 

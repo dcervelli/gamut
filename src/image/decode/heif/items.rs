@@ -476,7 +476,7 @@ fn property(kind: &[u8; 4], body: &[u8]) -> Property {
                 let mut ratio = || -> Option<f64> {
                     let numerator = f64::from(fields.u32()?);
                     let denominator = f64::from(fields.u32()?);
-                    (denominator != 0.0).then(|| numerator / denominator)
+                    (denominator != 0.0).then_some(numerator / denominator)
                 };
                 Some(Property::Crop {
                     width: ratio()?,

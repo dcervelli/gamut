@@ -697,7 +697,7 @@ impl Hole {
                 let b = offset.dot(along);
                 let c = offset.length_sq() - radius * radius;
                 let root = (b * b - a * c).sqrt();
-                (root.is_finite() && root > 0.0).then(|| ((-b - root) / a, (-b + root) / a))
+                (root.is_finite() && root > 0.0).then_some(((-b - root) / a, (-b + root) / a))
             }
             Hole::Thumbnail(rect) => {
                 let start = from - rect.min;
