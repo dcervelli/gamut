@@ -123,7 +123,7 @@ pub fn iso_metadata(body: &[u8]) -> Option<GainMapMetadata> {
             f64::from(fields.u32()?)
         };
         let denominator = f64::from(fields.u32()?);
-        (denominator != 0.0).then(|| numerator / denominator)
+        (denominator != 0.0).then_some(numerator / denominator)
     };
     let base_hdr_headroom = ratio(false)?;
     let alternate_hdr_headroom = ratio(false)?;
