@@ -349,9 +349,14 @@ struct Glide {
 
 impl Glide {
     /// Where the rule is at `now`: easing out, quick to leave and slow to
-    /// arrive, so that it settles rather than stops.
+    /// arrive, so that it settles rather than stops. Once there it is at
+    /// `to` exactly, which is what [`glided`] stops asking for frames by and
+    /// what the sum below can miss by a rounding.
     fn at(self, now: f64) -> f32 {
         let t = ((now - self.start) / RULE_GLIDE).clamp(0.0, 1.0) as f32;
+        if t >= 1.0 {
+            return self.to;
+        }
         let eased = 1.0 - (1.0 - t).powi(3);
         self.from + (self.to - self.from) * eased
     }
@@ -1040,6 +1045,24 @@ mod tests {
                     .any(|column| tallest(&counts, bins_under(column.index, column.count)) == 7),
                 "{bin}"
             );
+        }
+    }
+
+    /// A glide that is over is exactly where it was going, or frames would be
+    /// asked for without end. Wherever that is: the bins' own places come out
+    /// of the easing exact, and other places need not.
+    #[test]
+    fn a_finished_glide_is_exactly_where_it_was_going() {
+        for from in 0..=100 {
+            for to in 0..=100 {
+                let glide = Glide {
+                    from: from as f32 / 100.0,
+                    to: to as f32 / 100.0,
+                    start: 0.0,
+                    frame: 0,
+                };
+                assert_eq!(glide.at(RULE_GLIDE), glide.to, "{from} to {to}");
+            }
         }
     }
 
